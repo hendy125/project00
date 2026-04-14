@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System - by Hendy</title>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Html5Qrcode Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- JsBarcode Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="text-white">
+    <!-- Background Effects -->
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+        
+        <!-- Header Section -->
+        <header class="glass-card rounded-3xl p-6 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl -mr-20 -mt-20"></div>
+            
+            <div class="relative z-10 flex flex-col lg:flex-row justify-between items-center gap-8">
+                <div class="flex items-center gap-6">
+                    <!-- Barcode Icon -->
+                    <div class="relative">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-2xl neon-glow transform rotate-3 hover:rotate-6 transition-transform duration-500 barcode-icon">
+                            <i class="fas fa-barcode text-4xl text-white"></i>
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-green-400 rounded-full flex items-center justify-center live-pulse">
+                            <i class="fas fa-wifi text-xs text-black"></i>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h1 class="text-4xl md:text-5xl font-bold gradient-text font-['Space_Grotesk'] tracking-tight">
+                            Smart Attendance
+                        </h1>
+                        <p class="text-gray-400 mt-2 flex items-center gap-2 text-lg">
+                            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                            Sistem Absensi Masuk & Pulang
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Clock & Navigation -->
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <!-- Clock Widget -->
+                    <div class="glass-card rounded-2xl p-4 text-center min-w-[180px] float-card">
+                        <div id="clock" class="text-3xl font-bold font-['Space_Grotesk'] tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
+                            00:00:00
+                        </div>
+                        <div id="date" class="text-gray-400 mt-1 text-xs uppercase tracking-widest">
+                            Loading...
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex gap-2 glass-card rounded-2xl p-2">
+                        <button onclick="showPage('scan')" id="nav-scan" class="nav-active px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 text-sm">
+                            <i class="fas fa-camera"></i>
+                            <span class="hidden sm:inline">Scan</span>
+                        </button>
+                        <button onclick="showPage('generate')" id="nav-generate" class="px-5 py-2.5 rounded-xl font-semibold transition-all hover:bg-white/5 flex items-center gap-2 text-sm">
+                            <i class="fas fa-qrcode"></i>
+                            <span class="hidden sm:inline">Generate</span>
+                        </button>
+                        <button onclick="showPage('rekap')" id="nav-rekap" class="px-5 py-2.5 rounded-xl font-semibold transition-all hover:bg-white/5 flex items-center gap-2 text-sm">
+                            <i class="fas fa-chart-bar"></i>
+                            <span class="hidden sm:inline">Rekap</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE 1: SCAN BARCODE -->
+        <div id="page-scan" class="page active">
+            <!-- Mode Toggle: Masuk / Pulang -->
+            <div class="glass-card rounded-2xl p-2 mb-6 max-w-md mx-auto">
+                <div class="mode-toggle">
+                    <button onclick="setScanMode('masuk')" id="mode-masuk" class="mode-btn active flex items-center justify-center gap-2">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Absen Masuk</span>
+                    </button>
+                    <button onclick="setScanMode('pulang')" id="mode-pulang" class="mode-btn flex items-center justify-center gap-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Absen Pulang</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                
+                <!-- Left Column: Scanner -->
+                <div class="xl:col-span-5 space-y-6">
+                    
+                    <!-- Scanner Card -->
+                    <div class="glass-card rounded-3xl p-6 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-purple-600/10"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-2xl font-bold flex items-center gap-3">
+                                    <i class="fas fa-camera-retro text-blue-400"></i>
+                                    Scanner
+                                    <span id="scan-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                        MASUK
+                                    </span>
+                                </h2>
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-white/10">
+                                    <div id="status-dot" class="w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50"></div>
+                                    <span id="status-text" class="text-sm font-medium text-gray-300">Offline</span>
+                                </div>
+                            </div>
+
+                            <!-- Scanner Viewport -->
+                            <div class="scanner-wrapper aspect-square relative mb-6 group">
+                                <div class="scanner-frame"></div>
+                                <div class="scan-line hidden" id="scan-line"></div>
+                                
+                                <!-- Corner Markers -->
+                                <div class="corner corner-tl"></div>
+                                <div class="corner corner-tr"></div>
+                                <div class="corner corner-bl"></div>
+                                <div class="corner corner-br"></div>
+                                
+                                <!-- Video Element -->
+                                <div id="reader" class="w-full h-full rounded-[22px] overflow-hidden bg-black/50"></div>
+                                
+                                <!-- Overlay States -->
+                                <div id="overlay-offline" class="absolute inset-0 flex flex-col items-center justify-center bg-black/80 rounded-[22px] backdrop-blur-sm">
+                                    <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center mb-4 shadow-2xl">
+                                        <i class="fas fa-barcode text-4xl text-gray-500"></i>
+                                    </div>
+                                    <p class="text-gray-400 text-lg font-medium">Scanner Tidak Aktif</p>
+                                    <p class="text-gray-600 text-sm mt-1">Klik "Mulai Scanner" untuk memulai</p>
+                                </div>
+
+                                <div id="overlay-success" class="absolute inset-0 hidden items-center justify-center bg-green-500/20 rounded-[22px] backdrop-blur-md z-20">
+                                    <div class="bg-white rounded-3xl p-8 shadow-2xl check-animation text-center">
+                                        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center mb-4 mx-auto shadow-lg shadow-green-500/50">
+                                            <i class="fas fa-check text-4xl text-white"></i>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-gray-800 mb-1">Berhasil!</h3>
+                                        <p class="text-gray-500">Data tercatat</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="space-y-4">
+                                <select id="camera-select" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-all appearance-none cursor-pointer hover:bg-black/40">
+                                    <option value="">🎥 Pilih Kamera Default</option>
+                                </select>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button id="btn-start" onclick="startScanner()" class="btn-3d bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30">
+                                        <i class="fas fa-play-circle text-xl"></i>
+                                        <span>Mulai</span>
+                                    </button>
+                                    <button id="btn-stop" onclick="stopScanner()" class="btn-3d hidden bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-red-600/30">
+                                        <i class="fas fa-stop-circle text-xl"></i>
+                                        <span>Stop</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Input Card -->
+                    <div class="glass-card rounded-3xl p-6 holographic">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-keyboard text-purple-400"></i>
+                            Input Manual NIPD
+                        </h3>
+                        <div class="flex gap-3">
+                            <div class="relative flex-1">
+                                <i class="fas fa-id-card absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                                <input type="text" id="manual-input" placeholder="Contoh: SIS001" 
+                                    class="w-full bg-black/30 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 transition-all uppercase tracking-wider font-mono"
+                                    onkeypress="if(event.key === 'Enter') processManualInput()">
+                            </div>
+                            <button onclick="processManualInput()" class="btn-3d bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 rounded-xl shadow-lg shadow-purple-600/30">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="glass-card rounded-2xl p-4 text-center group hover:bg-white/5 transition-all cursor-pointer">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-sign-in-alt text-white text-lg"></i>
+                            </div>
+                            <div id="stat-masuk" class="text-3xl font-bold text-emerald-400 font-['Space_Grotesk']">0</div>
+                            <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Sudah Masuk</div>
+                        </div>
+                        
+                        <div class="glass-card rounded-2xl p-4 text-center group hover:bg-white/5 transition-all cursor-pointer">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-cyan-600 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-sign-out-alt text-white text-lg"></i>
+                            </div>
+                            <div id="stat-pulang" class="text-3xl font-bold text-blue-400 font-['Space_Grotesk']">0</div>
+                            <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Sudah Pulang</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Attendance List -->
+                <div class="xl:col-span-7">
+                    <div class="glass-card rounded-3xl p-6 md:p-8 h-full relative overflow-hidden">
+                        <!-- Decorative Elements -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+                        <div class="absolute -top-20 -right-20 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl"></div>
+                        
+                        <div class="relative z-10">
+                            <!-- Header -->
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                                <div>
+                                    <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+                                        <i class="fas fa-clipboard-list text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400"></i>
+                                        <span class="gradient-text">Daftar Kehadiran Hari Ini</span>
+                                    </h2>
+                                    <p class="text-gray-500 mt-1 text-sm">Data lengkap masuk & pulang</p>
+                                </div>
+                                
+                                <div class="flex gap-3">
+                                    <button onclick="exportData()" class="btn-3d bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-5 py-3 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30 text-sm font-semibold">
+                                        <i class="fas fa-file-export"></i>
+                                        <span class="hidden sm:inline">Export</span>
+                                    </button>
+                                    <button onclick="clearAllData()" class="btn-3d bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-5 py-3 rounded-xl flex items-center gap-2 shadow-lg shadow-red-600/30 text-sm font-semibold">
+                                        <i class="fas fa-trash-alt"></i>
+                                        <span class="hidden sm:inline">Hapus</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Table Container -->
+                            <div class="overflow-hidden rounded-2xl border border-white/5 bg-black/20">
+                                <div class="overflow-x-auto max-h-[500px] overflow-y-auto custom-scrollbar">
+                                    <table class="w-full custom-table">
+                                        <thead class="sticky top-0 z-20">
+                                            <tr class="text-left">
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10">No</th>
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10">Nipd</th>
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10">Nama</th>
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Masuk</th>
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Pulang</th>
+                                                <th class="px-4 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="attendance-list" class="text-sm">
+                                            <tr id="empty-state">
+                                                <td colspan="7" class="px-6 py-16 text-center">
+                                                    <div class="flex flex-col items-center gap-4">
+                                                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center animate-pulse">
+                                                            <i class="fas fa-inbox text-4xl text-gray-600"></i>
+                                                        </div>
+                                                        <div>
+                                                            <p class="text-gray-400 text-lg font-medium">Belum ada data absensi</p>
+                                                            <p class="text-gray-600 text-sm mt-1">Scan barcode untuk memulai pencatatan</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Footer Info -->
+                            <div class="mt-6 flex justify-between items-center text-xs text-gray-500">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-database text-blue-400"></i>
+                                    <span>Data tersimpan secara lokal</span>
+                                </div>
+                                <div id="last-updated" class="flex items-center gap-2">
+                                    <i class="fas fa-sync-alt text-gray-600"></i>
+                                    <span>Terakhir update: --:--:--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Panel -->
+            <div id="recent-panel" class="hidden glass-card rounded-3xl p-6 border-l-4 border-green-500 slide-in mt-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-green-500/30">
+                        <i class="fas fa-user-check text-2xl text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-white mb-1" id="recent-title">Absensi Berhasil</h3>
+                        <div id="recent-content" class="text-gray-400"></div>
+                    </div>
+                    <div id="recent-time" class="text-3xl font-bold font-['Space_Grotesk'] text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: GENERATE BARCODE -->
+        <div id="page-generate" class="page">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Left: Generator Controls -->
+                <div class="space-y-6">
+                    <div class="glass-card rounded-3xl p-8">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <i class="fas fa-qrcode text-purple-400"></i>
+                            Generator Barcode
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Nipd Siswa</label>
+                                <input type="text" id="gen-id" placeholder="Contoh: SIS001" 
+                                    class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 transition-all uppercase tracking-wider font-mono"
+                                    oninput="updatePreview()">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Nama Siswa</label>
+                                <input type="text" id="gen-name" placeholder="Nama lengkap" 
+                                    class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 transition-all"
+                                    oninput="updatePreview()">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">jurusan</label>
+                                <select id="gen-jurusan" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-purple-500 transition-all" onchange="updatePreview()">
+                                    <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                    <option value="TKJ">Teknik komputer dan Jaringan</option>
+                                    <option value="TSM">Teknik Sepeda Motor</option>
+                                    <option value="TKR">Teknik Kendaraan Ringan</option>
+                                    <option value="PSY">Perbankan Syariah</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <button onclick="generateBarcode()" class="btn-3d w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30">
+                                    <i class="fas fa-magic"></i>
+                                    Generate Barcode
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Select -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-users text-blue-400"></i>
+                            Pilih Siswa
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3 max-h-[300px] overflow-y-auto custom-scrollbar">
+                            <button onclick="selectEmployee('SIS001', 'Nabil Irsyad ', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Nabil Irsyad</div>
+                                <div class="text-xs text-gray-500">SIS001 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS002', 'Nawaf ', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Nawaf </div>
+                                <div class="text-xs text-gray-500">SIS002 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS003', 'Kyla Gibly', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Kyla Gibly</div>
+                                <div class="text-xs text-gray-500">SIS003 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS004', 'Perlita', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Perlita</div>
+                                <div class="text-xs text-gray-500">SIS004 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS005', 'Hendy', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Hendy</div>
+                                <div class="text-xs text-gray-500">SIS005 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS006', 'Bilal', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Bilal</div>
+                                <div class="text-xs text-gray-500">SIS006 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS007', 'Ridwan Badru', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Ridwan Badru</div>
+                                <div class="text-xs text-gray-500">SIS007 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS008', 'Risda Aulia', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Risda Aulia</div>
+                                <div class="text-xs text-gray-500">SIS008 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS009', 'Syaputri Awaliah', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Syaputri Awaliah</div>
+                                <div class="text-xs text-gray-500">SIS009 • RPL</div>
+                            </button>
+                            <button onclick="selectEmployee('SIS010', 'Rasya Aulia', 'RPL')" class="p-3 rounded-xl bg-black/20 hover:bg-white/10 transition-all text-left border border-white/5 hover:border-purple-500/30">
+                                <div class="font-semibold text-sm">Rasya Aulia</div>
+                                <div class="text-xs text-gray-500">SIS010 • RPL</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Barcode Preview -->
+                <div class="space-y-6">
+                    <div id="preview-container" class="generator-card text-center hidden">
+                        <div class="mb-6">
+                            <h3 id="preview-name" class="text-2xl font-bold text-slate-800" placeholder="Nama Siswa">Barcode Berhasil Dibuat</h3>
+                        </div>
+                        
+                        <!-- QR Code -->
+                        <div class="bg-slate-50 rounded-xl p-6 mb-6">
+                            <div id="qrcode-display"></div>
+                            <p class="text-xs text-slate-400 mt-3">Scan QR Code ini dengan aplikasi absensi</p>
+                        </div>
+                        
+                        <!-- 1D Barcode -->
+                        <div class="bg-white rounded-xl p-4 mb-6">
+                            <svg id="barcode-display"></svg>
+                            <p class="text-xs text-slate-400 mt-2">atau scan Barcode 1D</p>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex gap-3">
+                            <button onclick="downloadQR()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+                                <i class="fas fa-download"></i> Download QR
+                            </button>
+                            <button onclick="downloadBarcode()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+                                <i class="fas fa-download"></i> Download Barcode
+                            </button>
+                            <button onclick="window.print()" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="preview-empty" class="generator-card text-center py-16">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-barcode text-4xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-700 mb-2">Belum Ada Barcode</h3>
+                        <p class="text-slate-500">Pilih siswa atau masukkan data untuk generate barcode</p>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-blue-400"></i>
+                            Cara Penggunaan
+                        </h3>
+                        <ul class="space-y-3 text-sm text-gray-400">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+                                <span>Pilih siswa dari daftar atau masukkan data manual</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+                                <span>Klik "Generate Barcode" untuk membuat QR Code dan Barcode 1D</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+                                <span>Download atau print barcode untuk digunakan</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+                                <span>Scan barcode di halaman "Scan" untuk mencatat kehadiran</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: REKAP (Ringkasan) -->
+        <div id="page-rekap" class="page">
+            <div class="glass-card rounded-3xl p-6 md:p-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+                            <i class="fas fa-chart-bar text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400"></i>
+                            <span class="gradient-text">Rekap Absensi</span>
+                        </h2>
+                        <p class="text-gray-500 mt-1 text-sm">Ringkasan kehadiran siswa</p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <input type="date" id="rekap-date" class="bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" onchange="loadRekap()">
+                        <button onclick="exportRekap()" class="btn-3d bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3 rounded-xl flex items-center gap-2 shadow-lg text-sm font-semibold">
+                            <i class="fas fa-file-excel"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="glass-card rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-emerald-400" id="rekap-total">0</div>
+                        <div class="text-xs text-gray-500 mt-1">Total Siswa</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-blue-400" id="rekap-masuk">0</div>
+                        <div class="text-xs text-gray-500 mt-1">Sudah Masuk</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-cyan-400" id="rekap-pulang">0</div>
+                        <div class="text-xs text-gray-500 mt-1">Sudah Pulang</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-amber-400" id="rekap-terlambat">0</div>
+                        <div class="text-xs text-gray-500 mt-1">Terlambat</div>
+                    </div>
+                </div>
+
+                <!-- Rekap Table -->
+                <div class="overflow-hidden rounded-2xl border border-white/5 bg-black/20">
+                    <div class="overflow-x-auto max-h-[600px] overflow-y-auto custom-scrollbar">
+                        <table class="w-full custom-table">
+                            <thead class="sticky top-0 z-20">
+                                <tr class="text-left">
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10">No</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10">Siswa</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Jam Masuk</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Jam Pulang</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider bg-slate-900/90 backdrop-blur-sm border-b border-white/10 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekap-list" class="text-sm">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-6 right-6 z-50 space-y-3 pointer-events-none"></div>
+
+    <!-- Audio -->
+    <audio id="beep-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT">
+    </audio>
+
+    <!-- Copyright Footer -->
+    <footer class="copyright-footer mt-12 py-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-barcode text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white">Smart Attendance</h4>
+                        <p class="text-xs text-gray-500">Sistem Absensi Modern</p>
+                    </div>
+                </div>
+                
+                <div class="text-center md:text-right">
+                    <p class="text-gray-400 text-sm flex items-center gap-2 justify-center md:justify-end">
+                        <i class="fas fa-code text-blue-400"></i>
+                        Copyright <span class="text-white font-semibold">by Hendy</span> © 2026
+                    </p>
+                    <p class="text-xs text-gray-600 mt-1">All rights reserved. Built with passion.</p>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-white/5 flex flex-wrap justify-center gap-6 text-xs text-gray-500">
+                <span class="flex items-center gap-1 hover:text-blue-400 transition-colors cursor-pointer">
+                    <i class="fas fa-shield-alt"></i> Secure System
+                </span>
+                <span class="flex items-center gap-1 hover:text-blue-400 transition-colors cursor-pointer">
+                    <i class="fas fa-bolt"></i> Real-time Processing
+                </span>
+                <span class="flex items-center gap-1 hover:text-blue-400 transition-colors cursor-pointer">
+                    <i class="fas fa-mobile-alt"></i> Responsive Design
+                </span>
+                <span class="flex items-center gap-1 hover:text-blue-400 transition-colors cursor-pointer">
+                    <i class="fas fa-code-branch"></i> v3.0.0
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- External JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "SIS001": {
+    "name": "Nabil Irsyad",
+    "jurusan": "RPL",
+    "avatar": "NI",
+    "color": "from-blue-500 to-cyan-500"
+  },
+  "SIS002": {
+    "name": "Nawaf",
+    "jurusan": "RPL",
+    "avatar": "N",
+    "color": "from-pink-500 to-rose-500"
+  },
+  "SIS003": {
+    "name": "Kyla gibly",
+    "jurusan": "RPL",
+    "avatar": "KG",
+    "color": "from-emerald-500 to-teal-500"
+  },
+  "SIS004": {
+    "name": "Perlita",
+    "jurusan": "RPL",
+    "avatar": "P",
+    "color": "from-purple-500 to-violet-500"
+  },
+  "SIS005": {
+    "name": "Hendy",
+    "jurusan": "RPL",
+    "avatar": "H",
+    "color": "from-amber-500 to-orange-500"
+  },
+  "SIS006": {
+    "name": "Bilal",
+    "jurusan": "RPL",
+    "avatar": "B",
+    "color": "from-indigo-500 to-blue-500"
+  },
+  "SIS007": {
+    "name": "Ridwan Badru",
+    "jurusan": "RPL",
+    "avatar": "RB",
+    "color": "from-red-500 to-pink-500"
+  },
+  "SIS008": {
+    "name": "Risda Aulia",
+    "jurusan": "RPL",
+    "avatar": "RA",
+    "color": "from-teal-500 to-cyan-500"
+  },
+  "SIS009": {
+    "name": "Syaputri Awaliah",
+    "jurusan": "RPL",
+    "avatar": "SA",
+    "color": "from-fuchsia-500 to-purple-500"
+  },
+  "SIS010": {
+    "name": "Rasya Aulia",
+    "jurusan": "RPL",
+    "avatar": "RA",
+    "color": "from-lime-500 to-green-500"
+  }
+}
